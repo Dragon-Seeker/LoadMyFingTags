@@ -26,6 +26,15 @@ subprojects {
         options.release = rootProject.java_version.toInteger()
     }
 
+    tasks.named('processResources', ProcessResources) {
+        def expansions = [version: project.version]
+        inputs.properties expansions
+
+        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
+            expand expansions
+        }
+    }
+
     publishing {
         publications {
             mavenJava(MavenPublication) {
@@ -60,18 +69,6 @@ configure(subprojects.findAll { it.name != 'common' }) {
     tasks.named('compileJava', JavaCompile) {
         dependsOn configurations.commonJava
         source configurations.commonJava
-    }
-
-    tasks.named('processResources', ProcessResources) {
-        dependsOn configurations.commonResources
-        from configurations.commonResources
-
-        def expansions = [version: project.version]
-        inputs.properties expansions
-
-        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
-            expand expansions
-        }
     }
 
     tasks.named('sourcesJar', Jar) {
