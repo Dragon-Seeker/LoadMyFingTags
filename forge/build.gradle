@@ -1,0 +1,33 @@
+repositories {
+    maven {
+        name = 'MinecraftForge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+}
+
+dependencies {
+    forgeUserdev "net.minecraftforge:forge:${rootProject.forge_version}:userdev"
+
+    // Forge ships MixinExtras at runtime, but its userdev only declares the API under `extraDependencies`
+    // which Neo Loom does not apply, so it has to be added manually to compile the common mixins.
+    compileOnly "io.github.llamalad7:mixinextras-common:${rootProject.forge_mixinextras_version}"
+}
+
+loom {
+    forgeExtraMixinConfigs.add('lmft-common.mixins.json')
+}
+
+// Workaround for dev runs (runClient/runServer) due to an issue where forge derives a module name from the mods folder neo loom gives which
+// for some reason is empty leading to crashing with a "Invalid module name: ''" so instead we just pipe it in the manifest ourselves when
+// processing the resources
+tasks.named('processResources', ProcessResources) {
+    doLast {
+        def manifest = new File(destinationDir, 'META-INF/MANIFEST.MF')
+        manifest.parentFile.mkdirs()
+        manifest.text = "Manifest-Version: 1.0\nAutomatic-Module-Name: ${rootProject.archives_base_name}\n\n"
+    }
+}
+
+tasks.named('jar', Jar) {
+    exclude 'META-INF/MANIFEST.MF'
+}

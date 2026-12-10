@@ -1,54 +1,90 @@
 plugins {
-	id "architectury-plugin" version "3.4-SNAPSHOT"
-	id "dev.architectury.loom" version "1.13-SNAPSHOT" apply false
-}
-
-architectury {
-	minecraft = rootProject.minecraft_version
+    id 'org.relativitymc.neo-loom' version "${neo_loom_version}" apply false
 }
 
 subprojects {
-	apply plugin: "dev.architectury.loom"
+    apply plugin: 'java'
+    apply plugin: 'maven-publish'
+    apply plugin: 'org.relativitymc.neo-loom'
 
-	repositories {
-		maven {
-			name = 'ParchmentMC'
-			url = 'https://maven.parchmentmc.org'
-		}
-	}
+    base {
+        archivesName = rootProject.archives_base_name
+    }
+    version = rootProject.mod_version
+    group = rootProject.maven_group
 
-	loom {
-		silentMojangMappingsLicense()
-	}
+    dependencies {
+        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    }
 
-	dependencies {
-		minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
-		mappings loom.layered() {
-			officialMojangMappings()
-			parchment("org.parchmentmc.data:parchment-1.21.9:2025.10.05@zip")
-		}
-	}
+    java {
+        withSourcesJar()
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = rootProject.java_version.toInteger()
+    }
+
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                artifactId = project.name == 'common' ? rootProject.archives_base_name : "${rootProject.archives_base_name}-${project.name}"
+                from components.java
+            }
+        }
+
+        repositories {}
+    }
 }
 
-allprojects {
-	apply plugin: "java"
-	apply plugin: "architectury-plugin"
-	apply plugin: "maven-publish"
+configure(subprojects.findAll { it.name != 'common' }) {
+    configurations {
+        commonJava {
+            canBeResolved = true
+            canBeConsumed = false
+        }
+        commonResources {
+            canBeResolved = true
+            canBeConsumed = false
+        }
+    }
 
-	base {
-		archivesName.set(rootProject.archives_base_name)
-	}
-	version = rootProject.mod_version
-	group = rootProject.maven_group
+    dependencies {
+        compileOnly(project(':common')) { transitive = false }
 
-	repositories {}
+        commonJava project(path: ':common', configuration: 'commonJava')
+        commonResources project(path: ':common', configuration: 'commonResources')
+    }
 
-	tasks.withType(JavaCompile) {
-		options.encoding = "UTF-8"
-		options.release = 21
-	}
+    tasks.named('compileJava', JavaCompile) {
+        dependsOn configurations.commonJava
+        source configurations.commonJava
+    }
 
-	java {
-		withSourcesJar()
-	}
+    tasks.named('processResources', ProcessResources) {
+        dependsOn configurations.commonResources
+        from configurations.commonResources
+
+        def expansions = [version: project.version]
+        inputs.properties expansions
+
+        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
+            expand expansions
+        }
+    }
+
+    tasks.named('sourcesJar', Jar) {
+        dependsOn configurations.commonJava, configurations.commonResources
+        from configurations.commonJava
+        from configurations.commonResources
+    }
+
+    tasks.named('jar', Jar) {
+        archiveClassifier = project.name
+    }
+}
+
+if (file('local/local.gradle').exists()) {
+    apply from: 'local/local.gradle'
 }

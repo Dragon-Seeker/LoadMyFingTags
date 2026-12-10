@@ -19,6 +19,7 @@
     "lmft-common.mixins.json"
   ],
   "depends": {
-    "minecraft": "~1.21"
+    "fabricloader": ">=0.18.4",
+    "minecraft": ">=26.1"
   }
 }

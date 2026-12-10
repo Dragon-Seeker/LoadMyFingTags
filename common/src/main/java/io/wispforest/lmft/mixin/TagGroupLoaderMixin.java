@@ -22,7 +22,7 @@ public abstract class TagGroupLoaderMixin<T> {
         return original.call(list2);
     }
 
-    @Inject(method = { "method_51476", "lambda$build$6" }, at = @At("HEAD"), require = 1, allow = 1)
+    @Inject(method = "lambda$build$1", at = @At("HEAD"), require = 1, allow = 1)
     private void saveTagId(CallbackInfo ci, @Local(ordinal = 0, argsOnly = true) Identifier id){
         LMFTCommon.setTagId(id);
     }

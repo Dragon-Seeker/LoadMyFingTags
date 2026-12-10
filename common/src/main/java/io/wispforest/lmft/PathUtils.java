@@ -68,7 +68,7 @@ public class PathUtils {
     @Nullable
     private static Path getForgePath(MethodHandles.Lookup lookup) {
         try {
-            var fmlPathsClass = findClass("net.minecraftforge.fml.loading");
+            var fmlPathsClass = findClass("net.minecraftforge.fml.loading.FMLPaths");
 
             var instanceMethod = lookup.findStaticVarHandle(fmlPathsClass, "CONFIGDIR", fmlPathsClass);
             var configMethod = lookup.findVirtual(fmlPathsClass, "get", MethodType.methodType(Path.class));

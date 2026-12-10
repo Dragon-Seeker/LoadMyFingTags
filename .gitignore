@@ -33,3 +33,6 @@ bin/
 run/
 
 /src/main/resources/data/
+
+# Local-only tooling (smoke tests, scratch run dirs), never committed
+/local/

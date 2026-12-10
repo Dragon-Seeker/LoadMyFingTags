@@ -93,9 +93,9 @@ public class LMFTCommon {
     }
 
     public static void sendMessage(Player entity){
-        if (!areTagsCooked || disableIngameError || (showToOnlyPrivileged && entity.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))) return;
+        if (!areTagsCooked || disableIngameError || (showToOnlyPrivileged && !entity.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))) return;
 
-        entity.displayClientMessage(
+        entity.sendSystemMessage(
             Component.empty()
                 .append(
                     Component.literal(PREFIX)
@@ -105,8 +105,7 @@ public class LMFTCommon {
                     Component.translatableWithFallback("lmft.cooked_tags_link_message", cookedTagsLinkMessage)
                         .withStyle(ChatFormatting.AQUA)
                         .withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/Dragon-Seeker/LoadMyFingTags/blob/3961e898550c4d996199bea0fa408a61e87e8dba/info.md"))))
-                ),
-            false
+                )
         );
     }
 
